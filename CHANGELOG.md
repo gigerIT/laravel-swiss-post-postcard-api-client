@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.10](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/compare/v1.1.9...v1.1.10) (2026-12-27)
+
+
+### Bug Fixes
+
+* keep an Authorization header set by the caller ([05138fa](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/05138fa618282d11294b0b6bab92a723e213bacc))
+* name missing OAuth credentials before sending a token request ([85d13ac](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/85d13ac93bd3dbf27549a35b4b8c781e06936326))
+* token edge cases of the shared connector ([b3785b3](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/b3785b32cf49ecccb2262c89db75cc8f57e787ec))
+* use one connector per container ([d55bd94](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/d55bd94437af7743b27cfd0ef784904aaef60905))
+
 ## [1.1.9](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/compare/v1.1.8...v1.1.9) (2026-12-27)
 
 
