@@ -3,6 +3,8 @@
 namespace Gigerit\PostcardApi\Connectors;
 
 use Gigerit\PostcardApi\Exceptions\SwissPostApiException;
+use Gigerit\PostcardApi\Services\OAuth2Service;
+use Saloon\Contracts\OAuthAuthenticator;
 use Saloon\Helpers\OAuth2\OAuthConfig;
 use Saloon\Http\Auth\TokenAuthenticator;
 use Saloon\Http\Connector;
@@ -68,11 +70,28 @@ class SwissPostConnector extends Connector
         return $this->authenticate(new TokenAuthenticator($accessToken));
     }
 
+    /**
+     * Send the shared token of the OAuth2Service, renewed whenever it expired
+     */
     public function withOAuth2(): static
     {
-        $authenticator = $this->getAccessToken();
+        return $this->authenticate(new CachedTokenAuthenticator);
+    }
 
-        return $this->authenticate($authenticator);
+    /**
+     * Get the shared token of the OAuth2Service
+     *
+     * Saloon's own token request cannot work here: it rejects the absolute token URL.
+     *
+     * @throws \InvalidArgumentException when called with options that need a separate token request
+     */
+    public function getAccessToken(array $scopes = [], string $scopeSeparator = ' ', bool $returnResponse = false, ?callable $requestModifier = null): OAuthAuthenticator|Response
+    {
+        if ($scopes !== [] || $returnResponse || $requestModifier !== null) {
+            throw new \InvalidArgumentException('Scopes, raw responses and request modifiers are not supported, because the token comes from the OAuth2Service. Set the scope in the configuration instead.');
+        }
+
+        return (new OAuth2Service($this))->getAuthenticator();
     }
 
     public function hasRequestFailed(Response $response): ?bool

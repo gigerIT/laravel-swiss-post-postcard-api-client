@@ -118,10 +118,12 @@ $api = new PostcardApi();
 // Or provide specific access token
 $api = new PostcardApi('your_access_token_here');
 
-// Using Saloon's OAuth2 directly
+// Using the connector directly, the token is renewed when it expires
+$connector = (new SwissPostConnector())->withOAuth2();
+
+// Or authenticate with the current token only, it is not renewed
 $connector = new SwissPostConnector();
-$authenticator = $connector->getAccessToken(); // Uses client credentials grant
-$connector->authenticate($authenticator);
+$connector->authenticate($connector->getAccessToken());
 ```
 
 ## Core Concepts
