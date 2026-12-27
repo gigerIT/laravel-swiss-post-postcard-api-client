@@ -45,6 +45,10 @@ describe('ErrorCode', function () {
             ->and(ErrorCode::POSTCARD_ALREADY_APPROVED->getDescription())->toBe('The given postcard is already approved');
     });
 
+    it('describes every documented code', function (ErrorCode $code) {
+        expect($code->getDescription())->not->toBeEmpty();
+    })->with(ErrorCode::cases());
+
     it('correctly identifies errors vs warnings', function () {
         expect(ErrorCode::RECIPIENT_ADDRESS_REQUIRED->isError())->toBeTrue()
             ->and(ErrorCode::RECIPIENT_ADDRESS_REQUIRED->isWarning())->toBeFalse()
