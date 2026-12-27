@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.11](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/compare/v1.1.10...v1.1.11) (2026-12-27)
+
+
+### Bug Fixes
+
+* remove config options that had no effect ([f6e6ee2](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/f6e6ee289ba768c563406bee91d3b8b962b2afc8)), refs [#46](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/issues/46)
+* remove config options that had no effect and run PHPStan in CI ([4921a18](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/4921a185055600d597c5a47e0faee1305a0775e3))
+
 ## [1.1.10](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/compare/v1.1.9...v1.1.10) (2026-12-27)
 
 
