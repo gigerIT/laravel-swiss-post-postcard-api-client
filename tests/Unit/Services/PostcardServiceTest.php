@@ -16,13 +16,13 @@ use Gigerit\PostcardApi\Tests\Fixtures\TestData;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 
-describe('PostcardService', function () {
-    beforeEach(function () {
-        $this->connector = new SwissPostConnector;
-        $this->service = new PostcardService($this->connector);
-        $this->mockClient = new MockClient;
-    });
+beforeEach(function () {
+    $this->connector = new SwissPostConnector;
+    $this->service = new PostcardService($this->connector);
+    $this->mockClient = new MockClient;
+});
 
+describe('PostcardService', function () {
     describe('create', function () {
         it('creates a postcard successfully', function () {
             $this->connector->withMockClient($this->mockClient);
