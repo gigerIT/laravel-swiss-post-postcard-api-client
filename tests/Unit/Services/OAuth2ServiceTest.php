@@ -56,7 +56,6 @@ describe('OAuth2Service', function () {
 
         it('stops using a token before it expires', function (int $expiresIn, int $stillValidAt) {
             $tokenResponse = ['access_token' => 'short-lived-token', 'token_type' => 'Bearer', 'expires_in' => $expiresIn];
-            Cache::flush();
             Http::fake(['test.auth.example.com/token' => Http::response($tokenResponse)]);
 
             OAuth2Service::getAccessToken();
@@ -72,6 +71,15 @@ describe('OAuth2Service', function () {
             'token shorter than a minute' => [30, 10],
             'one hour token' => [3600, 3500],
         ]);
+
+        it('assumes the documented lifetime when the response has none', function () {
+            Http::fake(['test.auth.example.com/token' => Http::response(['access_token' => 'token'])]);
+
+            OAuth2Service::getAccessToken();
+
+            $this->travel(55)->seconds();
+            expect(Cache::has('swiss_post_postcard_api_oauth2_token'))->toBeFalse();
+        });
 
         it('throws exception on OAuth2 failure', function () {
             // Mock HTTP requests to return a failure response

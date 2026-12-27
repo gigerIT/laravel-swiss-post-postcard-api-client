@@ -58,8 +58,10 @@ class OAuth2Service
 
             $accessToken = $data['access_token'];
 
-            // Swiss Post documents lifetimes as short as 60 seconds, so the safety margin shrinks with the lifetime
-            $expiresIn = $data['expires_in'] ?? 3600;
+            // 60 seconds is the lifetime documented at
+            // https://developer.post.ch/en/technical-specifications-of-postcard-api (Authentication),
+            // so the safety margin has to shrink with the lifetime
+            $expiresIn = $data['expires_in'] ?? 60;
             $cacheSeconds = max($expiresIn - 60, intdiv($expiresIn, 2));
             Cache::put($cacheKey, $accessToken, now()->addSeconds($cacheSeconds));
 
