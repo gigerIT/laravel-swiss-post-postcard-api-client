@@ -41,9 +41,6 @@ class TestCase extends Orchestra
             ],
             'default_campaign' => 'test-campaign-uuid',
             'timeout' => 30,
-            'retry_times' => 3,
-            'retry_sleep' => 500,
-            'debug' => false,
         ]);
     }
 }

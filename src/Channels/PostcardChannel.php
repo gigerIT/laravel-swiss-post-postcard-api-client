@@ -24,7 +24,6 @@ class PostcardChannel
             throw new PostcardNotificationException('Notification must implement toPostcard method.');
         }
 
-        /** @var PostcardMessage $message */
         $message = $notification->toPostcard($notifiable);
 
         if (! $message instanceof PostcardMessage) {

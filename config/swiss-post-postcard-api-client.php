@@ -43,18 +43,5 @@ return [
     |
     */
     'timeout' => env('SWISS_POST_POSTCARD_API_TIMEOUT', 30),
-    'retry_times' => env('SWISS_POST_POSTCARD_API_RETRY_TIMES', 3),
-    'retry_sleep' => env('SWISS_POST_POSTCARD_API_RETRY_SLEEP', 500),
-
-    /*
-    |--------------------------------------------------------------------------
-    | Debug Mode
-    |--------------------------------------------------------------------------
-    |
-    | When enabled, this will log all API requests and responses for debugging
-    | purposes. Never enable this in production with real data.
-    |
-    */
-    'debug' => env('SWISS_POST_POSTCARD_API_DEBUG', false),
 
 ];

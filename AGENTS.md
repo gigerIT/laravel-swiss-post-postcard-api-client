@@ -14,7 +14,6 @@ No lock file is committed, so install with `composer update`.
 | Fix code style | `composer format` |
 | Static analysis | `composer analyse` |
 
-- `composer analyse` already fails on `main` and CI does not run it. Compare its errors with those on `main` and add none.
 - CI commits Pint fixes to the PR branch. Pull before you push again.
 
 ## Tests

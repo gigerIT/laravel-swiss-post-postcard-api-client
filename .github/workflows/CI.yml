@@ -94,6 +94,28 @@ jobs:
       - name: Execute tests
         run: vendor/bin/pest --ci
 
+  StaticAnalysis:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, 'chore(main): release')"
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.5
+          coverage: none
+
+      - name: Install dependencies
+        run: composer update --prefer-dist --no-interaction
+
+      - name: Run PHPStan
+        run: composer analyse -- --no-progress
+
   Release:
     needs: [Test]
     runs-on: ubuntu-latest
