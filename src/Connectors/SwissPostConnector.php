@@ -81,7 +81,7 @@ class SwissPostConnector extends Connector
     /**
      * Get the shared token of the OAuth2Service
      *
-     * Saloon's own token request cannot work here: it rejects the absolute token URL.
+     * Overrides Saloon's own token request, so all requests share one cached token.
      *
      * @throws \InvalidArgumentException when called with options that need a separate token request
      */

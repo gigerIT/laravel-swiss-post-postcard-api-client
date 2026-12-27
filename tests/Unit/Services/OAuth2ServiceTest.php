@@ -96,6 +96,29 @@ describe('OAuth2Service', function () {
                 ->toThrow(SwissPostApiException::class, 'Failed to obtain OAuth2 token');
         });
 
+        it('names missing credentials before any request', function (string $key) {
+            Http::fake();
+            config(["swiss-post-postcard-api-client.oauth.{$key}" => null]);
+
+            expect(fn () => OAuth2Service::getAccessToken())
+                ->toThrow(SwissPostApiException::class, 'OAuth2 configuration is incomplete. Please check your credentials.');
+            Http::assertNothingSent();
+        })->with(['client_id', 'client_secret', 'token_url']);
+
+        it('uses a cached token without credentials', function () {
+            config(['swiss-post-postcard-api-client.oauth' => []]);
+            Cache::put('swiss_post_postcard_api_oauth2_token', 'cached-token', 60);
+
+            expect(OAuth2Service::getAccessToken())->toBe('cached-token');
+        });
+
+        it('does not require a scope', function () {
+            Http::fake(['test.auth.example.com/token' => Http::response(SampleResponses::oauthTokenResponse())]);
+            config(['swiss-post-postcard-api-client.oauth.scope' => null]);
+
+            expect(OAuth2Service::getAccessToken())->toBe('test-access-token-123');
+        });
+
         it('handles invalid authenticator type', function () {
             // Mock HTTP requests to return invalid response (missing access_token)
             Http::fake([

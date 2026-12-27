@@ -37,6 +37,10 @@ class OAuth2Service
             $tokenUrl = config('swiss-post-postcard-api-client.oauth.token_url');
             $scope = config('swiss-post-postcard-api-client.oauth.scope');
 
+            if (! $clientId || ! $clientSecret || ! $tokenUrl) {
+                throw new \InvalidArgumentException('OAuth2 configuration is incomplete. Please check your credentials.');
+            }
+
             $response = Http::asForm()
                 ->timeout(config('swiss-post-postcard-api-client.timeout', 30))
                 ->post($tokenUrl, [
