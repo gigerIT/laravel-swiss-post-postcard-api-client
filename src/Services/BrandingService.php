@@ -25,10 +25,7 @@ class BrandingService
     public function uploadText(string $cardKey, BrandingText $brandingText, bool $validateText = true): DefaultResponse
     {
         if ($validateText) {
-            $errors = PostcardValidator::validateBrandingText($brandingText);
-            if (! empty($errors)) {
-                throw new \InvalidArgumentException('Branding text validation failed: '.implode(', ', $errors));
-            }
+            $this->validateText($brandingText);
         }
 
         $request = new UploadBrandingTextRequest($cardKey, $brandingText);
@@ -43,10 +40,7 @@ class BrandingService
     public function uploadImage(string $cardKey, string $imagePath, ?string $filename = null, bool $validateDimensions = true): DefaultResponse
     {
         if ($validateDimensions) {
-            $errors = PostcardValidator::validateImageDimensions($imagePath, ImageDimensions::BRANDING_IMAGE);
-            if (! empty($errors)) {
-                throw new \InvalidArgumentException('Branding image validation failed: '.implode(', ', $errors));
-            }
+            $this->validateImage($imagePath);
         }
 
         $request = new UploadBrandingImageRequest($cardKey, $imagePath, $filename);
@@ -61,10 +55,7 @@ class BrandingService
     public function uploadStamp(string $cardKey, string $stampPath, ?string $filename = null, bool $validateDimensions = true): DefaultResponse
     {
         if ($validateDimensions) {
-            $errors = PostcardValidator::validateImageDimensions($stampPath, ImageDimensions::STAMP_IMAGE);
-            if (! empty($errors)) {
-                throw new \InvalidArgumentException('Stamp image validation failed: '.implode(', ', $errors));
-            }
+            $this->validateStamp($stampPath);
         }
 
         $request = new UploadBrandingStampRequest($cardKey, $stampPath, $filename);
@@ -79,16 +70,53 @@ class BrandingService
     public function uploadQRCode(string $cardKey, BrandingQRCode $brandingQRCode, bool $validateQRCode = true): DefaultResponse
     {
         if ($validateQRCode) {
-            $errors = PostcardValidator::validateBrandingQRCode($brandingQRCode);
-            if (! empty($errors)) {
-                throw new \InvalidArgumentException('Branding QR code validation failed: '.implode(', ', $errors));
-            }
+            $this->validateQRCode($brandingQRCode);
         }
 
         $request = new UploadBrandingQRCodeRequest($cardKey, $brandingQRCode);
         $response = $this->connector->send($request);
 
         return DefaultResponse::fromArray($response->json());
+    }
+
+    /**
+     * Check a branding text without uploading it
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function validateText(BrandingText $brandingText): void
+    {
+        PostcardValidator::throwIfInvalid('Branding text', PostcardValidator::validateBrandingText($brandingText));
+    }
+
+    /**
+     * Check a branding image without uploading it
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function validateImage(string $imagePath): void
+    {
+        PostcardValidator::throwIfInvalid('Branding image', PostcardValidator::validateImageDimensions($imagePath, ImageDimensions::BRANDING_IMAGE));
+    }
+
+    /**
+     * Check a custom stamp without uploading it
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function validateStamp(string $stampPath): void
+    {
+        PostcardValidator::throwIfInvalid('Stamp image', PostcardValidator::validateImageDimensions($stampPath, ImageDimensions::STAMP_IMAGE));
+    }
+
+    /**
+     * Check a branding QR code without uploading it
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function validateQRCode(BrandingQRCode $brandingQRCode): void
+    {
+        PostcardValidator::throwIfInvalid('Branding QR code', PostcardValidator::validateBrandingQRCode($brandingQRCode));
     }
 
     /**

@@ -8,7 +8,9 @@ use Gigerit\PostcardApi\Exceptions\PostcardNotificationException;
 use Gigerit\PostcardApi\Messages\PostcardMessage;
 use Gigerit\PostcardApi\PostcardApi;
 use Gigerit\PostcardApi\Services\PostcardService;
+use Gigerit\PostcardApi\Tests\Fixtures\TestData;
 use Illuminate\Notifications\Notification;
+use Saloon\Http\Faking\MockClient;
 
 afterEach(function () {
     Mockery::close();
@@ -304,3 +306,33 @@ it('handles missing required address fields gracefully', function () {
     expect(fn () => $channel->send($notifiable, $notification))
         ->toThrow(PostcardNotificationException::class, 'Missing required address field');
 });
+
+it('rejects invalid input before the first API request', function (Closure $prepare, string $error) {
+    $mockClient = new MockClient;
+    $api = new PostcardApi('test-token');
+    $api->connector()->withMockClient($mockClient);
+
+    $message = PostcardMessage::create(__DIR__.'/../Assets/test-front.jpg')->to(TestData::validRecipientAddress());
+    $prepare($message);
+
+    $notification = new class($message) extends Notification
+    {
+        public function __construct(private PostcardMessage $message) {}
+
+        public function toPostcard($notifiable)
+        {
+            return $this->message;
+        }
+    };
+
+    expect(fn () => (new PostcardChannel($api))->send(new stdClass, $notification))
+        ->toThrow(PostcardNotificationException::class, "Failed to send postcard notification: {$error}");
+
+    $mockClient->assertNothingSent();
+})->with([
+    'front image' => [fn (PostcardMessage $message) => $message->imagePath = __FILE__, 'Image validation failed'],
+    'branding text' => [fn (PostcardMessage $message) => $message->withBrandingText('Text', 'red'), 'Branding text validation failed'],
+    'branding QR code' => [fn (PostcardMessage $message) => $message->withBrandingQRCode('https://example.com', blockColor: 'red'), 'Branding QR code validation failed'],
+    'branding image' => [fn (PostcardMessage $message) => $message->withBrandingImage(__FILE__), 'Branding image validation failed'],
+    'stamp' => [fn (PostcardMessage $message) => $message->withCustomStamp(__FILE__), 'Stamp image validation failed'],
+]);
