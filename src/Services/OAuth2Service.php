@@ -58,9 +58,11 @@ class OAuth2Service
 
             $accessToken = $data['access_token'];
 
-            // Cache the token - default to 55 minutes if no expiry provided
-            $expiresIn = $data['expires_in'] ?? 3600; // Default to 1 hour
-            $cacheSeconds = max($expiresIn - 60, 60); // Cache for slightly less than expiry
+            // 60 seconds is the lifetime documented at
+            // https://developer.post.ch/en/technical-specifications-of-postcard-api (Authentication),
+            // so the safety margin has to shrink with the lifetime
+            $expiresIn = $data['expires_in'] ?? 60;
+            $cacheSeconds = max($expiresIn - 60, intdiv($expiresIn, 2));
             Cache::put($cacheKey, $accessToken, now()->addSeconds($cacheSeconds));
 
             return $accessToken;

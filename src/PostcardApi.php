@@ -2,10 +2,10 @@
 
 namespace Gigerit\PostcardApi;
 
+use Gigerit\PostcardApi\Connectors\CachedTokenAuthenticator;
 use Gigerit\PostcardApi\Connectors\SwissPostConnector;
 use Gigerit\PostcardApi\Services\BrandingService;
 use Gigerit\PostcardApi\Services\CampaignService;
-use Gigerit\PostcardApi\Services\OAuth2Service;
 use Gigerit\PostcardApi\Services\PostcardService;
 
 class PostcardApi
@@ -16,7 +16,11 @@ class PostcardApi
     {
         $this->connector = new SwissPostConnector;
 
-        $this->connector = $this->connector->withOAuth2Token($accessToken ?? OAuth2Service::getAccessToken());
+        if ($accessToken !== null) {
+            $this->withAccessToken($accessToken);
+        } else {
+            $this->connector->authenticate(new CachedTokenAuthenticator);
+        }
     }
 
     /**

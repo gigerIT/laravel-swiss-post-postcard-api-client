@@ -4,11 +4,16 @@ namespace Gigerit\PostcardApi\Tests\Unit\Services;
 
 use Gigerit\PostcardApi\Connectors\SwissPostConnector;
 use Gigerit\PostcardApi\Exceptions\SwissPostApiException;
+use Gigerit\PostcardApi\PostcardApi;
+use Gigerit\PostcardApi\Requests\Postcards\ApprovePostcardRequest;
+use Gigerit\PostcardApi\Requests\Postcards\GetPostcardStateRequest;
 use Gigerit\PostcardApi\Services\OAuth2Service;
 use Gigerit\PostcardApi\Tests\Fixtures\SampleResponses;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Saloon\Http\Auth\AccessTokenAuthenticator;
+use Saloon\Http\Faking\MockClient;
+use Saloon\Http\Faking\MockResponse;
 
 beforeEach(function () {
     Cache::flush(); // Clear cache before each test
@@ -54,6 +59,33 @@ describe('OAuth2Service', function () {
             expect($cachedToken)->toBe('test-access-token-123');
         });
 
+        it('stops using a token before it expires', function (int $expiresIn, int $stillValidAt) {
+            $tokenResponse = ['access_token' => 'short-lived-token', 'token_type' => 'Bearer', 'expires_in' => $expiresIn];
+            Http::fake(['test.auth.example.com/token' => Http::response($tokenResponse)]);
+
+            OAuth2Service::getAccessToken();
+
+            $this->travel($stillValidAt)->seconds();
+            expect(Cache::has('swiss_post_postcard_api_oauth2_token'))->toBeTrue();
+
+            $this->travelBack();
+            $this->travel($expiresIn - 5)->seconds();
+            expect(Cache::has('swiss_post_postcard_api_oauth2_token'))->toBeFalse();
+        })->with([
+            'documented 60 second token' => [60, 20],
+            'token shorter than a minute' => [30, 10],
+            'one hour token' => [3600, 3500],
+        ]);
+
+        it('assumes the documented lifetime when the response has none', function () {
+            Http::fake(['test.auth.example.com/token' => Http::response(['access_token' => 'token'])]);
+
+            OAuth2Service::getAccessToken();
+
+            $this->travel(55)->seconds();
+            expect(Cache::has('swiss_post_postcard_api_oauth2_token'))->toBeFalse();
+        });
+
         it('throws exception on OAuth2 failure', function () {
             // Mock HTTP requests to return a failure response
             Http::fake([
@@ -87,6 +119,43 @@ describe('OAuth2Service', function () {
             expect($authenticator)->toBeInstanceOf(AccessTokenAuthenticator::class)
                 ->and($authenticator->getAccessToken())->toBe('test-access-token-123');
         });
+    });
+
+    describe('PostcardApi token', function () {
+        it('is renewed on a long-lived instance after it expired', function () {
+            Http::fakeSequence('test.auth.example.com/token')
+                ->push(['access_token' => 'first', 'expires_in' => 60])
+                ->push(['access_token' => 'second', 'expires_in' => 60]);
+            $mockClient = new MockClient([
+                GetPostcardStateRequest::class => MockResponse::make(SampleResponses::postcardStateResponse()),
+                ApprovePostcardRequest::class => MockResponse::make(SampleResponses::successResponse()),
+            ]);
+            $api = app(PostcardApi::class);
+            $api->connector()->withMockClient($mockClient);
+            $postcards = $api->postcards();
+
+            $postcards->getState('card');
+            expect($mockClient->getLastPendingRequest()->headers()->get('Authorization'))->toBe('Bearer first');
+
+            $this->travel(61)->seconds();
+
+            $postcards->approve('card');
+            expect($mockClient->getLastPendingRequest()->headers()->get('Authorization'))->toBe('Bearer second');
+        });
+
+        it('stays the one passed in by the caller', function (PostcardApi $api) {
+            Http::fake();
+            $mockClient = new MockClient([MockResponse::make(SampleResponses::postcardStateResponse())]);
+            $api->connector()->withMockClient($mockClient);
+
+            $api->postcards()->getState('card');
+
+            expect($mockClient->getLastPendingRequest()->headers()->get('Authorization'))->toBe('Bearer own-token');
+            Http::assertNothingSent();
+        })->with([
+            'constructor' => fn () => new PostcardApi('own-token'),
+            'withAccessToken' => fn () => (new PostcardApi('other'))->withAccessToken('own-token'),
+        ]);
     });
 
     describe('clearToken', function () {

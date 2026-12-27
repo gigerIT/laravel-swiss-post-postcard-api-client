@@ -158,11 +158,10 @@ describe('CampaignStatistic', function () {
             ->and($response->freeToSendPostcards)->toBe(750);
     });
 
-    it('calculates remaining quota correctly', function () {
-        $data = SampleResponses::campaignStatisticsResponse();
-        $response = CampaignStatistic::fromArray($data);
+    it('takes the remaining quota from the postcards the API reports as available', function () {
+        $statistic = new CampaignStatistic(campaignKey: 'campaign', quota: 100, sendPostcards: 40, freeToSendPostcards: 55);
 
-        expect($response->getRemainingQuota())->toBe(750);
+        expect($statistic->getRemainingQuota())->toBe(55);
     });
 
     it('calculates usage percentage correctly', function () {

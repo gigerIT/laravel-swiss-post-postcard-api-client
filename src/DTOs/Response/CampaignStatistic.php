@@ -33,7 +33,7 @@ class CampaignStatistic
 
     public function getRemainingQuota(): int
     {
-        return $this->quota - $this->sendPostcards;
+        return $this->freeToSendPostcards;
     }
 
     public function getUsagePercentage(): float
