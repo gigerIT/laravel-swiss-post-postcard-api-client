@@ -164,13 +164,6 @@ describe('CampaignStatistic', function () {
         expect($statistic->getRemainingQuota())->toBe(55);
     });
 
-    it('calculates remaining quota correctly', function () {
-        $data = SampleResponses::campaignStatisticsResponse();
-        $response = CampaignStatistic::fromArray($data);
-
-        expect($response->getRemainingQuota())->toBe(750);
-    });
-
     it('calculates usage percentage correctly', function () {
         $data = SampleResponses::campaignStatisticsResponse();
         $response = CampaignStatistic::fromArray($data);

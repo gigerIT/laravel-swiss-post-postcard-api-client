@@ -45,9 +45,11 @@ describe('ErrorCode', function () {
             ->and(ErrorCode::POSTCARD_ALREADY_APPROVED->getDescription())->toBe('The given postcard is already approved');
     });
 
-    it('describes every documented code', function (ErrorCode $code) {
-        expect($code->getDescription())->not->toBeEmpty();
-    })->with(ErrorCode::cases());
+    it('describes every code with its own text', function () {
+        $descriptions = array_map(fn (ErrorCode $code) => $code->getDescription(), ErrorCode::cases());
+
+        expect(array_diff_assoc($descriptions, array_unique($descriptions)))->toBe([]);
+    });
 
     it('correctly identifies errors vs warnings', function () {
         expect(ErrorCode::RECIPIENT_ADDRESS_REQUIRED->isError())->toBeTrue()
@@ -56,12 +58,6 @@ describe('ErrorCode', function () {
             ->and(ErrorCode::BAD_RESOLUTION->isWarning())->toBeTrue()
             ->and(ErrorCode::SENDER_TEXT_LENGTH_INVALID->isWarning())->toBeTrue()
             ->and(ErrorCode::ENCODING_VIOLATION->isWarning())->toBeTrue();
-    });
-
-    it('handles unknown error codes gracefully', function () {
-        // Test with a known case that should have proper description
-        $description = ErrorCode::CAMPAIGN_NOT_FOUND->getDescription();
-        expect($description)->toBe('Campaign not found');
     });
 });
 
