@@ -264,7 +264,7 @@ $errors = PostcardValidator::validateImageDimensions(
 );
 
 // Disable validation if needed
-$api->postcards()->uploadImage($cardKey, $path, null, false); // Skip validation
+$api->postcards()->uploadImage($cardKey, $path, false); // Skip validation
 ```
 
 ## Advanced Usage
