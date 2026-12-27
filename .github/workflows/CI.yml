@@ -38,14 +38,32 @@ jobs:
     timeout-minutes: 5
     needs: CodeStyle
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         php: [8.3, 8.4, 8.5]
-        laravel: [12.*]
+        laravel: [10.*, 11.*, 12.*, 13.*]
         stability: [prefer-stable]
+        exclude:
+          # PHP versions these Laravel releases never supported
+          - laravel: 10.*
+            php: 8.4
+          - laravel: 10.*
+            php: 8.5
+          - laravel: 11.*
+            php: 8.5
         include:
+          # Laravel 10 and 11 are end-of-life: every tagged release has advisories, and
+          # with security blocking Composer silently installs the dev branch instead
+          - laravel: 10.*
+            testbench: ^8.22
+            composer-flags: --no-security-blocking
+          - laravel: 11.*
+            testbench: ^9.0
+            composer-flags: --no-security-blocking
           - laravel: 12.*
-            testbench: 10.6
+            testbench: ^10.6
+          - laravel: 13.*
+            testbench: ^11.0
 
     name: Test P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.stability }}
 
@@ -68,7 +86,7 @@ jobs:
       - name: Install dependencies
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
-          composer update --${{ matrix.stability }} --prefer-dist --no-interaction
+          composer update --${{ matrix.stability }} --prefer-dist --no-interaction ${{ matrix.composer-flags }}
 
       - name: List Installed Dependencies
         run: composer show -D
