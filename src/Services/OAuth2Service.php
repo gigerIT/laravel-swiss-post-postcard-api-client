@@ -58,9 +58,9 @@ class OAuth2Service
 
             $accessToken = $data['access_token'];
 
-            // Cache the token - default to 55 minutes if no expiry provided
-            $expiresIn = $data['expires_in'] ?? 3600; // Default to 1 hour
-            $cacheSeconds = max($expiresIn - 60, 60); // Cache for slightly less than expiry
+            // Swiss Post documents lifetimes as short as 60 seconds, so the safety margin shrinks with the lifetime
+            $expiresIn = $data['expires_in'] ?? 3600;
+            $cacheSeconds = max($expiresIn - 60, intdiv($expiresIn, 2));
             Cache::put($cacheKey, $accessToken, now()->addSeconds($cacheSeconds));
 
             return $accessToken;
