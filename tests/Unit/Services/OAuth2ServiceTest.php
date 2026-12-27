@@ -4,11 +4,16 @@ namespace Gigerit\PostcardApi\Tests\Unit\Services;
 
 use Gigerit\PostcardApi\Connectors\SwissPostConnector;
 use Gigerit\PostcardApi\Exceptions\SwissPostApiException;
+use Gigerit\PostcardApi\PostcardApi;
+use Gigerit\PostcardApi\Requests\Postcards\ApprovePostcardRequest;
+use Gigerit\PostcardApi\Requests\Postcards\GetPostcardStateRequest;
 use Gigerit\PostcardApi\Services\OAuth2Service;
 use Gigerit\PostcardApi\Tests\Fixtures\SampleResponses;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Saloon\Http\Auth\AccessTokenAuthenticator;
+use Saloon\Http\Faking\MockClient;
+use Saloon\Http\Faking\MockResponse;
 
 beforeEach(function () {
     Cache::flush(); // Clear cache before each test
@@ -114,6 +119,43 @@ describe('OAuth2Service', function () {
             expect($authenticator)->toBeInstanceOf(AccessTokenAuthenticator::class)
                 ->and($authenticator->getAccessToken())->toBe('test-access-token-123');
         });
+    });
+
+    describe('PostcardApi token', function () {
+        it('is renewed on a long-lived instance after it expired', function () {
+            Http::fakeSequence('test.auth.example.com/token')
+                ->push(['access_token' => 'first', 'expires_in' => 60])
+                ->push(['access_token' => 'second', 'expires_in' => 60]);
+            $mockClient = new MockClient([
+                GetPostcardStateRequest::class => MockResponse::make(SampleResponses::postcardStateResponse()),
+                ApprovePostcardRequest::class => MockResponse::make(SampleResponses::successResponse()),
+            ]);
+            $api = app(PostcardApi::class);
+            $api->connector()->withMockClient($mockClient);
+            $postcards = $api->postcards();
+
+            $postcards->getState('card');
+            expect($mockClient->getLastPendingRequest()->headers()->get('Authorization'))->toBe('Bearer first');
+
+            $this->travel(61)->seconds();
+
+            $postcards->approve('card');
+            expect($mockClient->getLastPendingRequest()->headers()->get('Authorization'))->toBe('Bearer second');
+        });
+
+        it('stays the one passed in by the caller', function (PostcardApi $api) {
+            Http::fake();
+            $mockClient = new MockClient([MockResponse::make(SampleResponses::postcardStateResponse())]);
+            $api->connector()->withMockClient($mockClient);
+
+            $api->postcards()->getState('card');
+
+            expect($mockClient->getLastPendingRequest()->headers()->get('Authorization'))->toBe('Bearer own-token');
+            Http::assertNothingSent();
+        })->with([
+            'constructor' => fn () => new PostcardApi('own-token'),
+            'withAccessToken' => fn () => (new PostcardApi('other'))->withAccessToken('own-token'),
+        ]);
     });
 
     describe('clearToken', function () {
