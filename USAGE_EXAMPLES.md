@@ -320,7 +320,7 @@ $oauth2 = new OAuth2Service();
 // Get a fresh token
 $token = $oauth2->getAccessToken();
 
-// Get the full authenticator object (includes expiry, refresh token, etc.)
+// Get the token as a Saloon authenticator (without expiry or refresh token)
 $authenticator = $oauth2->getAuthenticator();
 
 // Clear cached token
@@ -329,10 +329,8 @@ $oauth2->clearToken();
 // Use specific token
 $api = new PostcardApi($token);
 
-// Using the connector directly with Saloon's OAuth2
-$connector = new SwissPostConnector();
-$authenticator = $connector->getAccessToken();
-$connector->authenticate($authenticator);
+// Using the connector directly, the token is renewed when it expires
+$connector = (new SwissPostConnector())->withOAuth2();
 ```
 
 ## Tips and Best Practices
