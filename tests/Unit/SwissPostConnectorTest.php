@@ -39,6 +39,16 @@ it('renews the token after withOAuth2', function () {
     expect(($this->sentAuthorization)())->toBe('Bearer second');
 });
 
+it('keeps an Authorization header the caller set', function (string $header) {
+    $this->connector->withOAuth2()->headers()->add($header, 'Bearer own-token');
+
+    $this->connector->send(new GetPostcardStateRequest('card'));
+
+    $request = $this->mockClient->getLastPendingRequest()->createPsrRequest();
+    expect($request->getHeader('Authorization'))->toBe(['Bearer own-token']);
+    Http::assertNothingSent();
+})->with(['Authorization', 'authorization']);
+
 it('rejects token options the shared token cannot honor', function (array $arguments) {
     expect(fn () => $this->connector->getAccessToken(...$arguments))
         ->toThrow(InvalidArgumentException::class, 'OAuth2Service');

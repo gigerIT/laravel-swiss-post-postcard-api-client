@@ -129,13 +129,17 @@ describe('container-resolved services', function () {
             ->toBe('Bearer test-access-token-123');
     });
 
-    it('send a token the caller set on the connector', function () {
-        app(SwissPostConnector::class)->withOAuth2Token('own-token');
+    it('share a token the caller set with PostcardApi', function (Closure $setToken) {
+        $setToken();
 
         expect(($this->authorization)(PostcardService::class, 'getState', SampleResponses::postcardStateResponse()))
-            ->toBe('Bearer own-token');
+            ->toBe('Bearer own-token')
+            ->and(app(PostcardApi::class)->connector())->toBe(app(SwissPostConnector::class));
         Http::assertNothingSent();
-    });
+    })->with([
+        'on the connector' => [fn () => app(SwissPostConnector::class)->withOAuth2Token('own-token')],
+        'on PostcardApi' => [fn () => app(PostcardApi::class)->withAccessToken('own-token')],
+    ]);
 });
 
 describe('PostcardApi configuration', function () {

@@ -13,6 +13,11 @@ class CachedTokenAuthenticator implements Authenticator
 {
     public function set(PendingRequest $pendingRequest): void
     {
+        // Authenticators run after the headers are merged and would replace one the caller set
+        if (array_key_exists('authorization', array_change_key_case($pendingRequest->headers()->all()))) {
+            return;
+        }
+
         $pendingRequest->headers()->add('Authorization', 'Bearer '.OAuth2Service::getAccessToken());
     }
 }

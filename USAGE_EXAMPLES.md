@@ -212,7 +212,7 @@ $remaining = $api->campaigns()->getRemainingQuota('your-campaign-uuid');
 
 ```php
 // Disable validation for specific operations
-$api->postcards()->uploadImage($cardKey, '/path/to/image.jpg', null, false);
+$api->postcards()->uploadImage($cardKey, '/path/to/image.jpg', false);
 $api->postcards()->uploadSenderText($cardKey, 'Text', false);
 $api->postcards()->uploadSenderAddress($cardKey, $sender, false);
 $api->branding()->uploadText($cardKey, $brandingText, false);
