@@ -32,9 +32,9 @@ class PostcardApiServiceProvider extends PackageServiceProvider
             return new PostcardApi;
         });
 
-        // Register the connector as a singleton, authenticated by PostcardApi
-        $this->app->singleton(SwissPostConnector::class, function () {
-            return (new PostcardApi)->connector();
+        // One connector per container, so a token set on PostcardApi also applies to the services
+        $this->app->singleton(SwissPostConnector::class, function ($app) {
+            return $app->make(PostcardApi::class)->connector();
         });
 
         // Register services
