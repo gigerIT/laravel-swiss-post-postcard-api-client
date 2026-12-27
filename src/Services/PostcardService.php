@@ -50,10 +50,7 @@ class PostcardService
     public function uploadImage(string $cardKey, string $imagePath, bool $validateDimensions = true): DefaultResponse
     {
         if ($validateDimensions) {
-            $errors = PostcardValidator::validateImageDimensions($imagePath, ImageDimensions::FRONT_IMAGE);
-            if (! empty($errors)) {
-                throw new \InvalidArgumentException('Image validation failed: '.implode(', ', $errors));
-            }
+            $this->validateImage($imagePath);
         }
 
         $request = new UploadImageRequest($cardKey, $imagePath);
@@ -63,15 +60,22 @@ class PostcardService
     }
 
     /**
+     * Check a front image without uploading it
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function validateImage(string $imagePath): void
+    {
+        PostcardValidator::throwIfInvalid('Image', PostcardValidator::validateImageDimensions($imagePath, ImageDimensions::FRONT_IMAGE));
+    }
+
+    /**
      * Upload sender text to a postcard
      */
     public function uploadSenderText(string $cardKey, string $senderText, bool $validateText = true): DefaultResponse
     {
         if ($validateText) {
-            $errors = PostcardValidator::validateSenderText($senderText);
-            if (! empty($errors)) {
-                throw new \InvalidArgumentException('Sender text validation failed: '.implode(', ', $errors));
-            }
+            PostcardValidator::throwIfInvalid('Sender text', PostcardValidator::validateSenderText($senderText));
         }
 
         $request = new UploadSenderTextRequest($cardKey, $senderText);
@@ -86,10 +90,7 @@ class PostcardService
     public function uploadSenderAddress(string $cardKey, SenderAddress $senderAddress, bool $validateAddress = true): DefaultResponse
     {
         if ($validateAddress) {
-            $errors = PostcardValidator::validateSenderAddress($senderAddress);
-            if (! empty($errors)) {
-                throw new \InvalidArgumentException('Sender address validation failed: '.implode(', ', $errors));
-            }
+            PostcardValidator::throwIfInvalid('Sender address', PostcardValidator::validateSenderAddress($senderAddress));
         }
 
         $request = new UploadSenderAddressRequest($cardKey, $senderAddress);
@@ -104,10 +105,7 @@ class PostcardService
     public function uploadRecipientAddress(string $cardKey, RecipientAddress $recipientAddress, bool $validateAddress = true): DefaultResponse
     {
         if ($validateAddress) {
-            $errors = PostcardValidator::validateRecipientAddress($recipientAddress);
-            if (! empty($errors)) {
-                throw new \InvalidArgumentException('Recipient address validation failed: '.implode(', ', $errors));
-            }
+            PostcardValidator::throwIfInvalid('Recipient address', PostcardValidator::validateRecipientAddress($recipientAddress));
         }
 
         $request = new UploadRecipientAddressRequest($cardKey, $recipientAddress);
@@ -171,6 +169,9 @@ class PostcardService
         ?string $campaignKey = null,
         ?string $filename = null
     ): DefaultResponse {
+        // Checked first, so an invalid image does not leave an incomplete postcard behind
+        $this->validateImage($imagePath);
+
         // Create the postcard
         $postcard = new Postcard(
             senderAddress: $senderAddress,
@@ -182,7 +183,7 @@ class PostcardService
         $cardKey = $createResponse->cardKey;
 
         // Upload the image
-        $this->uploadImage($cardKey, $imagePath);
+        $this->uploadImage($cardKey, $imagePath, validateDimensions: false);
 
         return $createResponse;
     }

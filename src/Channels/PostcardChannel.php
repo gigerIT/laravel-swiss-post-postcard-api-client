@@ -37,6 +37,9 @@ class PostcardChannel
             // Get recipient address from the message or notifiable
             $recipientAddress = $this->getRecipientAddress($message, $notifiable);
 
+            // Checked first, so invalid branding does not leave an incomplete postcard behind
+            $this->validateBranding($message);
+
             // Create and send the postcard
             $response = $this->postcardApi->postcards()->createComplete(
                 recipientAddress: $recipientAddress,
@@ -133,6 +136,28 @@ class PostcardChannel
         }
 
         return RecipientAddress::fromArray($addressData);
+    }
+
+    /**
+     * Check all branding of the message without uploading it.
+     */
+    protected function validateBranding(PostcardMessage $message): void
+    {
+        if ($message->branding?->brandingText) {
+            $this->postcardApi->branding()->validateText($message->branding->brandingText);
+        }
+
+        if ($message->branding?->brandingQRCode) {
+            $this->postcardApi->branding()->validateQRCode($message->branding->brandingQRCode);
+        }
+
+        if ($message->brandingImagePath) {
+            $this->postcardApi->branding()->validateImage($message->brandingImagePath);
+        }
+
+        if ($message->brandingStampPath) {
+            $this->postcardApi->branding()->validateStamp($message->brandingStampPath);
+        }
     }
 
     /**

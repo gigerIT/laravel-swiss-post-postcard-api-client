@@ -8,6 +8,8 @@ use Gigerit\PostcardApi\Services\CampaignService;
 use Gigerit\PostcardApi\Services\PostcardService;
 use Gigerit\PostcardApi\Tests\Fixtures\SampleResponses;
 use Illuminate\Support\Facades\Http;
+use Saloon\Http\Faking\MockClient;
+use Saloon\Http\Faking\MockResponse;
 
 beforeEach(function () {
     // Mock OAuth2 HTTP requests for all tests
@@ -106,6 +108,33 @@ describe('PostcardApi service provider', function () {
 
         expect($api1)->toBe($api2)
             ->and($connector1)->toBe($connector2);
+    });
+});
+
+describe('container-resolved services', function () {
+    beforeEach(function () {
+        $this->authorization = function (string $service, string $method, array $response): ?string {
+            $mockClient = new MockClient([MockResponse::make($response)]);
+            app(SwissPostConnector::class)->withMockClient($mockClient);
+            app($service)->{$method}('key');
+
+            return $mockClient->getLastPendingRequest()->headers()->get('Authorization');
+        };
+    });
+
+    it('send the cached token', function () {
+        expect(($this->authorization)(PostcardService::class, 'getState', SampleResponses::postcardStateResponse()))
+            ->toBe('Bearer test-access-token-123')
+            ->and(($this->authorization)(CampaignService::class, 'getStatistics', SampleResponses::campaignStatisticsResponse()))
+            ->toBe('Bearer test-access-token-123');
+    });
+
+    it('send a token the caller set on the connector', function () {
+        app(SwissPostConnector::class)->withOAuth2Token('own-token');
+
+        expect(($this->authorization)(PostcardService::class, 'getState', SampleResponses::postcardStateResponse()))
+            ->toBe('Bearer own-token');
+        Http::assertNothingSent();
     });
 });
 

@@ -259,5 +259,14 @@ describe('PostcardService', function () {
             $this->mockClient->assertSent(CreatePostcardRequest::class);
             $this->mockClient->assertSent(UploadImageRequest::class);
         });
+
+        it('rejects an invalid image before the first API request', function () {
+            $this->connector->withMockClient($this->mockClient);
+
+            expect(fn () => $this->service->createComplete(TestData::validRecipientAddress(), '/missing.jpg'))
+                ->toThrow(\InvalidArgumentException::class, 'Image validation failed: Image file does not exist');
+
+            $this->mockClient->assertNothingSent();
+        });
     });
 });

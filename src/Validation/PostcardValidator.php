@@ -214,6 +214,20 @@ class PostcardValidator
     }
 
     /**
+     * Stop an upload whose input failed validation
+     *
+     * @param  string[]  $errors
+     *
+     * @throws \InvalidArgumentException
+     */
+    public static function throwIfInvalid(string $subject, array $errors): void
+    {
+        if (! empty($errors)) {
+            throw new \InvalidArgumentException("{$subject} validation failed: ".implode(', ', $errors));
+        }
+    }
+
+    /**
      * Validate image dimensions
      */
     public static function validateImageDimensions(string $imagePath, ImageDimensions $expectedDimensions): array
