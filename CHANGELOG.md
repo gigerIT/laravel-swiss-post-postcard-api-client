@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.1.9](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/compare/v1.1.8...v1.1.9) (2026-12-27)
+
+
+### Bug Fixes
+
+* align the client with the published API documentation ([c58fac9](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/c58fac9d5a79b144202e2f345416a242f0bd3c5e))
+* assume the documented 60 second lifetime for tokens without expires_in ([b508caa](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/b508caa9bd5ca1eeea13aeba37f91cd0c5ef95a6))
+* authenticate services resolved from the container ([ce3625e](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/ce3625eb5e2545642790e03577100e2c39b04d52)), refs [#35](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/issues/35)
+* check image and branding before creating a postcard ([986c64d](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/986c64de072493b27e042e15c0a86e1a78774548)), refs [#34](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/issues/34)
+* describe every documented API error code ([39135bb](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/39135bb2fbf7422bd72c3a505e4556c5264db3a2))
+* make the connector's OAuth methods work with current Saloon ([43d8e34](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/43d8e3409f805790ba1f26a1cdfb1e02735dc59b))
+* make the connector's OAuth methods work with current Saloon ([08e1a14](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/08e1a14db0624e2c9c765880899f66eca4915216)), refs [#39](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/issues/39)
+* report the remaining quota from freeToSendPostcards ([dc8b8ce](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/dc8b8cee27a9e3499af8837bfbbd0d1bf257bf98))
+* resolve the OAuth token for every request ([e09ddbc](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/e09ddbc58c222d40d2d3b4d1a98dd52a5e5e2948)), refs [#28](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/issues/28)
+* stop using cached OAuth tokens after they expire ([263243d](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/263243d5a386e4c0d3d63a4e7ee9df2744d85f45))
+* validate before creating a postcard and authenticate container services ([2bf65db](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/commit/2bf65dbee5a7ba5e36278581c93ec056be385762))
+
 ## [1.1.8](https://github.com/gigerIT/laravel-swiss-post-postcard-api-client/compare/v1.1.7...v1.1.8) (2026-08-17)
 
 
