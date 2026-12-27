@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Saloon\Http\Auth\AccessTokenAuthenticator;
 
-describe('OAuth2Service', function () {
-    beforeEach(function () {
-        Cache::flush(); // Clear cache before each test
-        $this->connector = new SwissPostConnector;
-        $this->service = new OAuth2Service($this->connector);
-        Http::preventStrayRequests(); // Prevent any real HTTP requests
-    });
+beforeEach(function () {
+    Cache::flush(); // Clear cache before each test
+    $this->connector = new SwissPostConnector;
+    $this->service = new OAuth2Service($this->connector);
+    Http::preventStrayRequests(); // Prevent any real HTTP requests
+});
 
+describe('OAuth2Service', function () {
     describe('getAccessToken', function () {
         it('returns cached token when available', function () {
             Cache::put('swiss_post_postcard_api_oauth2_token', 'cached-token', now()->addHour());
