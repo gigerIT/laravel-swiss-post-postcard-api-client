@@ -47,7 +47,15 @@ SWISS_POST_POSTCARD_API_CLIENT_SECRET=your_client_secret
 SWISS_POST_POSTCARD_API_DEFAULT_CAMPAIGN=your_campaign_uuid
 ```
 
-> **Note:** The URLs shown above are for the integration environment. Swiss Post will provide you with production URLs and credentials upon contract signing.
+> **Warning:** The default URLs are the production environment, where approved postcards are printed and mailed.
+
+To test against the integration environment, set its URLs as well:
+
+```env
+SWISS_POST_POSTCARD_API_BASE_URL=https://apiint.post.ch/pcc/
+SWISS_POST_POSTCARD_API_AUTH_URL=https://apiint.post.ch/OAuth/authorization
+SWISS_POST_POSTCARD_API_TOKEN_URL=https://apiint.post.ch/OAuth/token
+```
 
 ## Quick Start
 
@@ -280,10 +288,6 @@ composer test
 ## Changelog
 
 Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
-
-## Contributing
-
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
 
 ## Security Vulnerabilities
 
